@@ -6,130 +6,162 @@ using System.Threading.Tasks;
 
 namespace GraduationTracker
 {
-    public class Repository
+    public class Repository : IGraduationRepository
     {
-        public static Student GetStudent(int id)
-        {
-            var students = GetStudents();
-            Student student = null;
+        private readonly Student[] _students;
+        private readonly Course[] _courses;
+        private readonly Requirement[] _requirements;
+        private readonly Diploma[] _diplomas;
 
-            for (int i = 0; i < students.Length; i++)
-            {
-                if (id == students[i].Id)
-                {
-                    student = students[i];
-                }
-            }
-            return student;
+        public Repository()
+            : this(InitializeStudents(), InitializeCourses(), InitializeRequirements(), InitializeDiplomas())
+        {
         }
 
-        public static Diploma GetDiploma(int id)
+        public Repository(Student[] students, Course[] courses, Requirement[] requirements, Diploma[] diplomas)
         {
-            var diplomas = GetDiplomas();
-            Diploma diploma = null;
-
-            for (int i = 0; i < diplomas.Length; i++)
-            {
-                if (id == diplomas[i].Id)
-                {
-                    diploma = diplomas[i];
-                }
-            }
-            return diploma;
-
+            _students = students;
+            _courses = courses;
+            _requirements = requirements;
+            _diplomas = diplomas;
+        }
+        public Student GetStudent(int id)
+        {
+            return _students.FirstOrDefault(student => student.Id == id);
         }
 
-        public static Requirement GetRequirement(int id)
+        public Course GetCourse(int id)
         {
-            var requirements = GetRequirements();
-            Requirement requirement = null;
-
-            for (int i = 0; i < requirements.Length; i++)
-            {
-                if (id == requirements[i].Id)
-                {
-                    requirement = requirements[i];
-                }
-            }
-            return requirement;
+            return _courses.FirstOrDefault(course => course.Id == id);
         }
 
+        public Requirement GetRequirement(int id)
+        {
+            return _requirements.FirstOrDefault(requirement => requirement.Id == id);
+        }
 
-        private static Diploma[] GetDiplomas()
+        public Diploma GetDiploma(int id)
+        {
+            return _diplomas.FirstOrDefault(diploma => diploma.Id == id);
+        }
+
+        private static Student[] InitializeStudents()
+        {
+            return new Student[]
+            {
+                new Student
+                {
+                    Id = 1,
+                    Courses = new CourseResult[]
+                    {
+                        new CourseResult{CourseId = 1, Mark=95 },
+                        new CourseResult{CourseId = 2, Mark=95 },
+                        new CourseResult{CourseId = 3, Mark=95 },
+                        new CourseResult{CourseId = 4, Mark=95 }
+                    }
+
+                },
+                new Student
+                {
+                    Id = 2,
+                    Courses = new CourseResult[]
+                    {
+                        new CourseResult{CourseId = 1, Mark=80 },
+                        new CourseResult{CourseId = 2, Mark=80 },
+                        new CourseResult{CourseId = 3, Mark=80 },
+                        new CourseResult{CourseId = 4, Mark=80 }
+                    }
+                },
+                new Student
+                {
+                    Id = 3,
+                    Courses = new CourseResult[]
+                    {
+                        new CourseResult{CourseId = 1, Mark=50 },
+                        new CourseResult{CourseId = 2, Mark=50 },
+                        new CourseResult{CourseId = 3, Mark=50 },
+                        new CourseResult{CourseId = 4, Mark=50 }
+                    }
+                },
+                new Student
+                {
+                    Id = 4,
+                    Courses = new CourseResult[]
+                    {
+                        new CourseResult{CourseId = 1, Mark=40 },
+                        new CourseResult{CourseId = 2, Mark=40 },
+                        new CourseResult{CourseId = 3, Mark=40 },
+                        new CourseResult{CourseId = 4, Mark=40 }
+                    }
+                }
+            };
+        }
+
+        private static Course[] InitializeCourses()
+        {
+            return new Course[]
+            {
+                new Course { Id = 1, Name = "Math", Credits = 1 },
+                new Course { Id = 2, Name = "Science", Credits = 1 },
+                new Course { Id = 3, Name = "Literature", Credits = 1 },
+                new Course { Id = 4, Name = "Physical Education", Credits = 1 }
+            };
+        }
+
+        private static Diploma[] InitializeDiplomas()
         {
             return new[]
             {
                 new Diploma
                 {
                     Id = 1,
-                    Credits = 4,
-                    Requirements = new int[]{100,102,103,104}
+                    RequiredCredits = 4,
+                    RequirementIds = new[] { 100, 102, 103, 104 }
                 }
             };
         }
 
-        public static Requirement[] GetRequirements()
-        {   
-                return new[]
-                {
-                    new Requirement{Id = 100, Name = "Math", MinimumMark=50, Courses = new int[]{1}, Credits=1 },
-                    new Requirement{Id = 102, Name = "Science", MinimumMark=50, Courses = new int[]{2}, Credits=1 },
-                    new Requirement{Id = 103, Name = "Literature", MinimumMark=50, Courses = new int[]{3}, Credits=1},
-                    new Requirement{Id = 104, Name = "Physichal Education", MinimumMark=50, Courses = new int[]{4}, Credits=1 }
-                };
-        }
-        private static Student[] GetStudents()
+        private static Requirement[] InitializeRequirements()
         {
-            return new[]
+            return new Requirement[]
             {
-               new Student
-               {
-                   Id = 1,
-                   Courses = new Course[]
-                   {
-                        new Course{Id = 1, Name = "Math", Mark=95 },
-                        new Course{Id = 2, Name = "Science", Mark=95 },
-                        new Course{Id = 3, Name = "Literature", Mark=95 },
-                        new Course{Id = 4, Name = "Physichal Education", Mark=95 }
-                   }
-               },
-               new Student
-               {
-                   Id = 2,
-                   Courses = new Course[]
-                   {
-                        new Course{Id = 1, Name = "Math", Mark=80 },
-                        new Course{Id = 2, Name = "Science", Mark=80 },
-                        new Course{Id = 3, Name = "Literature", Mark=80 },
-                        new Course{Id = 4, Name = "Physichal Education", Mark=80 }
-                   }
-               },
-            new Student
-            {
-                Id = 3,
-                Courses = new Course[]
-                {
-                    new Course{Id = 1, Name = "Math", Mark=50 },
-                    new Course{Id = 2, Name = "Science", Mark=50 },
-                    new Course{Id = 3, Name = "Literature", Mark=50 },
-                    new Course{Id = 4, Name = "Physichal Education", Mark=50 }
+                new Requirement{
+                    Id = 100,
+                    Name = "Math",
+                    RequiredCredits=1,
+                    Courses = new CourseRequirement[]
+                    {
+                        new CourseRequirement{ CourseId=1, MinimumMark=50 }
+                    }
+                },
+                new Requirement{
+                    Id = 102,
+                    Name = "Science",
+                    RequiredCredits=1,
+                    Courses = new CourseRequirement[]
+                    {
+                        new CourseRequirement{ CourseId=2, MinimumMark=50 }
+                    }
+                },
+                new Requirement{
+                    Id = 103,
+                    Name = "Literature",
+                    RequiredCredits=1,
+                    Courses = new CourseRequirement[]
+                    {
+                        new CourseRequirement{ CourseId=3, MinimumMark=50 }
+                    }
+                },
+                new Requirement{
+                    Id = 104,
+                    Name = "Physical Education",
+                    RequiredCredits=1,
+                    Courses = new CourseRequirement[]
+                    {
+                        new CourseRequirement{ CourseId=4, MinimumMark=50 }
+                    }
                 }
-            },
-            new Student
-            {
-                Id = 4,
-                Courses = new Course[]
-                {
-                    new Course{Id = 1, Name = "Math", Mark=40 },
-                    new Course{Id = 2, Name = "Science", Mark=40 },
-                    new Course{Id = 3, Name = "Literature", Mark=40 },
-                    new Course{Id = 4, Name = "Physichal Education", Mark=40 }
-                }
-            }
-
             };
         }
     }
-
-
 }

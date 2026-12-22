@@ -6,27 +6,37 @@ using System.Threading.Tasks;
 
 namespace GraduationTracker
 {
+    // TODO: Refactor the graduation logic to align with the updated domain models.
+    // Address credit calculation, requirement validation, and graduation eligibility using a more declarative approach.
+    // Updated model references and corrected the highest academic standing.
+    // Further business logic improvements are pending.
     public partial class GraduationTracker
-    {   
-        public Tuple<bool, STANDING>  HasGraduated(Diploma diploma, Student student)
+    {
+        private readonly IGraduationRepository _repository;
+        public GraduationTracker(IGraduationRepository repository)
+        {
+            _repository = repository;
+        }
+
+        public Tuple<bool, Standing> HasGraduated(Diploma diploma, Student student)
         {
             var credits = 0;
             var average = 0;
-        
-            for(int i = 0; i < diploma.Requirements.Length; i++)
+
+            for (int i = 0; i < diploma.RequirementIds.Length; i++)
             {
-                for(int j = 0; j < student.Courses.Length; j++)
+                for (int j = 0; j < student.Courses.Length; j++)
                 {
-                    var requirement = Repository.GetRequirement(diploma.Requirements[i]);
+                    var requirement = _repository.GetRequirement(diploma.RequirementIds[i]);
 
                     for (int k = 0; k < requirement.Courses.Length; k++)
                     {
-                        if (requirement.Courses[k] == student.Courses[j].Id)
+                        if (requirement.Courses[k].CourseId == student.Courses[j].CourseId)
                         {
                             average += student.Courses[j].Mark;
-                            if (student.Courses[j].Mark > requirement.MinimumMark)
+                            if (student.Courses[j].Mark > requirement.Courses[k].MinimumMark)
                             {
-                                credits += requirement.Credits;
+                                credits += requirement.RequiredCredits;
                             }
                         }
                     }
@@ -35,31 +45,31 @@ namespace GraduationTracker
 
             average = average / student.Courses.Length;
 
-            var standing = STANDING.None;
+            var standing = Standing.None;
 
             if (average < 50)
-                standing = STANDING.Remedial;
+                standing = Standing.Remedial;
             else if (average < 80)
-                standing = STANDING.Average;
+                standing = Standing.Average;
             else if (average < 95)
-                standing = STANDING.MagnaCumLaude;
+                standing = Standing.MagnaCumLaude;
             else
-                standing = STANDING.MagnaCumLaude;
+                standing = Standing.SummaCumLaude;
 
             switch (standing)
             {
-                case STANDING.Remedial:
-                    return new Tuple<bool, STANDING>(false, standing);
-                case STANDING.Average:
-                    return new Tuple<bool, STANDING>(true, standing);
-                case STANDING.SumaCumLaude:
-                    return new Tuple<bool, STANDING>(true, standing);
-                case STANDING.MagnaCumLaude:
-                    return new Tuple<bool, STANDING>(true, standing);
+                case Standing.Remedial:
+                    return new Tuple<bool, Standing>(false, standing);
+                case Standing.Average:
+                    return new Tuple<bool, Standing>(true, standing);
+                case Standing.SummaCumLaude:
+                    return new Tuple<bool, Standing>(true, standing);
+                case Standing.MagnaCumLaude:
+                    return new Tuple<bool, Standing>(true, standing);
 
                 default:
-                    return new Tuple<bool, STANDING>(false, standing);
-            } 
+                    return new Tuple<bool, Standing>(false, standing);
+            }
         }
     }
 }
